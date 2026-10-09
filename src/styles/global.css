@@ -1,0 +1,175 @@
+:root {
+  --cheap: #28b887;
+  --mid: #ffca3d;
+  --high: #ff626f;
+  --cheap-soft: #dbf3e9;
+  --mid-soft: #fff1c8;
+  --high-soft: #fce4e9;
+  --bg: #f2f6fc;
+  --card: #ffffff;
+  --text: #090f24;
+  --muted: #52678f;
+  --border: #e9edf5;
+  --orange: #ff7629;
+  --day-column: 80px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding: 32px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1080px; margin: 0 auto; }
+.dashboard { display: grid; gap: 24px; }
+.panel {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow: 0 8px 30px #293d6410;
+}
+h1, h2, p { margin: 0; }
+h1, h2 { letter-spacing: -.04em; }
+.current-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.1; font-weight: 750; }
+.current-location { color: var(--muted); font-size: 14px; text-align: right; line-height: 1.6; }
+.current-location time { display: block; font-variant-numeric: tabular-nums; font-weight: 600; }
+.tariff-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 42px; }
+.price-card { min-width: 0; position: relative; }
+.tariff-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 130px;
+  border: 8px solid transparent;
+  font-size: clamp(17px, 3vw, 34px);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.price-card.cheap .tariff-segment { background: var(--cheap-soft); border-radius: 28px 0 0 28px; }
+.price-card.mid .tariff-segment { background: var(--mid-soft); }
+.price-card.high .tariff-segment { background: var(--high-soft); border-radius: 0 28px 28px 0; }
+.price-card.is-active { z-index: 1; }
+.price-card.is-active .tariff-segment {
+  border-color: var(--card);
+  border-radius: 32px;
+  transform: scale(1.035, 1.15);
+  box-shadow: 0 4px 24px #dfaa2733;
+}
+.price-card.cheap.is-active .tariff-segment { background: linear-gradient(135deg, #35ca9b, var(--cheap)); }
+.price-card.mid.is-active .tariff-segment { background: linear-gradient(135deg, #ffd247, #ffbf2c); }
+.price-card.high.is-active .tariff-segment { background: linear-gradient(135deg, #ff8090, var(--high)); }
+.price-card.is-active .tariff-segment::before {
+  content: "";
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 19px solid transparent;
+  border-right: 19px solid transparent;
+  border-top: 26px solid var(--orange);
+}
+.price { display: flex; justify-content: center; align-items: baseline; gap: 9px; margin-top: 20px; font-size: clamp(16px, 3vw, 30px); white-space: nowrap; }
+.price strong { font-weight: 750; letter-spacing: -.035em; }
+.price span { color: var(--muted); font-size: .8em; }
+.upcoming { border-top: 1px solid var(--border); margin-top: 28px; padding-top: 22px; }
+.upcoming h2 { font-size: 27px; font-weight: 700; letter-spacing: -.025em; }
+.upcoming ul { margin: 4px 0 0; padding-left: 32px; font-size: 25px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.clock-fallback { margin-top: 10px; font-size: 14px; line-height: 1.6; }
+.schedule-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 20px; }
+.schedule-heading h2 { font-size: clamp(25px, 4vw, 42px); line-height: 1.2; font-weight: 750; }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 25px; color: var(--muted); font-size: 17px; }
+.legend-item { display: flex; align-items: center; gap: 8px; }
+.dot { display: block; width: 22px; height: 22px; border-radius: 50%; }
+.cheap { --period-color: var(--cheap); }
+.mid { --period-color: var(--mid); }
+.high { --period-color: var(--high); }
+.dot { background: var(--period-color); box-shadow: inset 0 0 0 1px #00000008; }
+.heatmap-plot { position: relative; padding-top: 36px; margin-top: 16px; padding-bottom: 10px; }
+.timeline { display: grid; grid-template-columns: var(--day-column) repeat(24, minmax(0, 1fr)); gap: 3px; }
+.axis { height: 25px; margin-bottom: 12px; align-items: center; }
+.axis span { text-align: center; color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
+.axis .near-now { visibility: hidden; }
+.day-row { position: relative; isolation: isolate; margin-bottom: 10px; align-items: center; }
+.day-row:last-child { margin-bottom: 0; }
+.day { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-left: 4px; font-weight: 700; font-size: 20px; line-height: 1.2; }
+.today-label { color: #168667; font-size: 14px; font-weight: 600; }
+.hour { min-width: 0; height: 43px; border-radius: 5px; background: linear-gradient(135deg, color-mix(in srgb, var(--period-color), white 8%), var(--period-color)); cursor: help; }
+.day-row.is-today::before { content: ""; position: absolute; z-index: -1; inset: -7px -12px; border-radius: 14px; background: #e5f7ef; }
+.hour.is-now { box-shadow: inset 0 0 0 2px var(--text), inset 0 0 0 4px #ffffffbb; }
+.time-indicator { position: absolute; top: 46px; bottom: 0; width: 2px; background: var(--text); z-index: 3; pointer-events: none; }
+.time-indicator::before { content: ""; position: absolute; top: -5px; left: -5px; height: 12px; width: 12px; border-radius: 50%; background: var(--text); }
+.time-label { position: absolute; bottom: calc(100% + 12px); left: 1px; transform: translateX(-50%); padding: 6px 11px; border-radius: 9px; background: #292f40; color: white; font-size: 15px; line-height: 1.4; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 6px #090f2424; font-variant-numeric: tabular-nums; }
+.info-card { padding: 22px; background: #f7fcfa; }
+.info-content { display: flex; align-items: flex-start; gap: 26px; padding: 24px 28px; border-radius: 22px; background: #eaf7f2; }
+.info-icon { flex: 0 0 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #39b697, #20977e); color: white; font-size: 28px; font-family: Georgia, serif; font-weight: 700; }
+.info-content p { font-size: 23px; line-height: 1.5; letter-spacing: -.015em; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+@media (max-width: 760px) {
+  :root { --day-column: 55px; }
+  body { padding: 20px; }
+  .panel { padding: 24px; border-radius: 20px; }
+  .tariff-segment { height: 100px; font-size: 23px; border-width: 6px; }
+  .price { font-size: 22px; gap: 6px; }
+  .legend { gap: 18px; font-size: 14px; }
+  .dot { width: 16px; height: 16px; }
+  .axis span { font-size: 12px; }
+  .day { font-size: 16px; }
+  .today-label { font-size: 10px; }
+  .hour { height: 36px; }
+  .info-content { padding: 20px; gap: 16px; }
+  .info-content p { font-size: 17px; }
+}
+
+@media (max-width: 480px) {
+  :root { --day-column: 39px; }
+  body { padding: 16px 12px; }
+  .dashboard { gap: 16px; }
+  .panel { padding: 18px 16px; border-radius: 18px; }
+  h1 { font-size: 38px; }
+  .current-location { font-size: 11px; }
+  .tariff-switch { margin-top: 37px; }
+  .tariff-segment { height: 78px; border-width: 4px; font-size: 15px; }
+  .price-card.is-active .tariff-segment { border-radius: 20px; transform: scale(1.035, 1.12); }
+  .price-card.is-active .tariff-segment::before { top: -32px; border-left-width: 12px; border-right-width: 12px; border-top-width: 18px; }
+  .price-card.cheap .tariff-segment { border-radius: 16px 0 0 16px; }
+  .price-card.high .tariff-segment { border-radius: 0 16px 16px 0; }
+  .price-card.cheap.is-active .tariff-segment, .price-card.high.is-active .tariff-segment { border-radius: 20px; }
+  .price { font-size: 16px; gap: 4px; margin-top: 15px; }
+  .price span { font-size: 11px; }
+  .upcoming { margin-top: 20px; padding-top: 15px; }
+  .upcoming h2 { font-size: 20px; }
+  .upcoming ul { font-size: 17px; padding-left: 24px; }
+  .schedule-heading { gap: 12px; }
+  .schedule-heading h2 { font-size: 25px; }
+  .legend { gap: 16px; font-size: 12px; }
+  .legend-item { gap: 6px; }
+  .dot { width: 12px; height: 12px; }
+  .heatmap-plot { margin-top: 12px; }
+  .timeline { gap: 2px; }
+  .axis .minor-tick { visibility: hidden; }
+  .axis span { font-size: 10px; }
+  .day { font-size: 13px; padding-left: 0; }
+  .today-label { font-size: 8px; }
+  .hour { height: 31px; border-radius: 3px; }
+  .day-row { margin-bottom: 8px; }
+  .day-row.is-today::before { inset: -5px -7px; border-radius: 9px; }
+  .time-label { font-size: 11px; padding: 5px 8px; }
+  .time-indicator::before { width: 8px; height: 8px; top: -3px; left: -3px; }
+  .info-card { padding: 12px; }
+  .info-content { padding: 16px 12px; gap: 12px; border-radius: 14px; }
+  .info-icon { flex-basis: 27px; height: 27px; font-size: 20px; }
+  .info-content p { font-size: 14px; line-height: 1.55; }
+}
+
+@media (max-width: 350px) {
+  .tariff-segment { font-size: 13px; }
+  .price { font-size: 14px; gap: 3px; }
+  .price span { font-size: 10px; }
+}

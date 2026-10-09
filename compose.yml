@@ -1,0 +1,17 @@
+name: iberdrola-happy-time-dev
+
+services:
+  astro-dev:
+    build:
+      context: .
+      dockerfile: docker-files/Dockerfile.dev
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./src:/app/src:ro
+      - ./astro.config.mjs:/app/astro.config.mjs:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./tests:/app/tests:ro

@@ -1,0 +1,34 @@
+---
+import { days, tariffs, getPeriod, hourLabel } from '../data/tariffs';
+const hours = Array.from({ length: 24 }, (_, hour) => hour);
+---
+<section class="panel schedule" data-tariff-schedule aria-label="Недельное расписание тарифов">
+  <header class="schedule-heading">
+    <h2>Неделя по часам</h2>
+    <div class="legend" aria-label="Обозначения тарифов">
+      <div class="legend-item"><span class="dot cheap"></span>Дёшево</div>
+      <div class="legend-item"><span class="dot mid"></span>Средне</div>
+      <div class="legend-item"><span class="dot high"></span>Дорого</div>
+    </div>
+  </header>
+  <div class="heatmap-plot" data-heatmap-plot>
+    <div class="timeline axis" id="axis" aria-hidden="true">
+      <div></div>
+      {hours.map((hour) => <span data-axis-hour={hour} class:list={{ 'minor-tick': hour % 4 !== 0 }}>{hour % 2 === 0 ? String(hour).padStart(2, '0') : ''}</span>)}
+    </div>
+    <div id="rows">
+      {days.map((dayName, dayIndex) => (
+        <div class="timeline day-row" data-day={dayIndex} role="group" aria-label={dayName}>
+          <div class="day"><span>{dayName}</span><span class="today-label" hidden>Сегодня</span></div>
+          {hours.map((hour) => {
+            const period = getPeriod(dayIndex, hour);
+            const tariff = tariffs[period];
+            const label = `${dayName} ${hourLabel(hour)}–${hourLabel(hour + 1)} | ${tariff.name} | ${tariff.price} €/кВт·ч`;
+            return <div class:list={['hour', period]} role="img" data-day={dayIndex} data-hour={hour} aria-label={label} title={label}></div>;
+          })}
+        </div>
+      ))}
+    </div>
+    <div class="time-indicator" data-time-indicator hidden aria-hidden="true"><span class="time-label" data-time-label></span></div>
+  </div>
+</section>

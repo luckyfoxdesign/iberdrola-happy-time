@@ -1,0 +1,107 @@
+---
+import { tariffs } from '../data/tariffs';
+---
+<section class="panel current-card" data-current-state aria-label="Текущий тариф">
+  <header class="current-header">
+    <h1>Сейчас</h1>
+    <div class="current-location">Валенсия <time data-current-clock></time></div>
+  </header>
+  <p class="sr-only" data-current-title aria-live="polite"></p>
+  <div class="tariff-switch" aria-label="Стоимость энергии по периодам">
+    {Object.entries(tariffs).map(([period, tariff]) => (
+      <div class:list={['price-card', period]} data-tariff={period}>
+        <div class="tariff-segment">{tariff.code} ({tariff.name})</div>
+        <div class="price"><strong>{tariff.displayPrice} €</strong><span>/ кВт·ч</span></div>
+      </div>
+    ))}
+  </div>
+  <div class="upcoming">
+    <h2>Следующий:</h2>
+    <ul data-upcoming hidden><li data-next-first></li><li data-next-second></li></ul>
+    <noscript><p class="clock-fallback">Включите JavaScript для текущего тарифа и времени Валенсии.</p></noscript>
+  </div>
+</section>
+
+<script>
+  import { getCurrentTariff, durationLabel } from '../data/current-time';
+  import { tariffs } from '../data/tariffs';
+
+  const root = document.querySelector<HTMLElement>('[data-live-tariffs]');
+  if (root) {
+    const status = root.querySelector<HTMLElement>('[data-current-state]')!;
+    const clock = root.querySelector<HTMLTimeElement>('[data-current-clock]')!;
+    const prices = root.querySelectorAll<HTMLElement>('[data-tariff]');
+    const rows = root.querySelectorAll<HTMLElement>('.day-row');
+    const cells = root.querySelectorAll<HTMLElement>('.hour');
+    const plot = root.querySelector<HTMLElement>('[data-heatmap-plot]')!;
+    const indicator = root.querySelector<HTMLElement>('[data-time-indicator]')!;
+    const timeLabel = root.querySelector<HTMLElement>('[data-time-label]')!;
+    const names = { cheap: 'дешёвый', mid: 'средний', high: 'дорогой' };
+    let timer: number;
+    let state: ReturnType<typeof getCurrentTariff>;
+    let currentCell: HTMLElement;
+
+    function setText(selector: string, text: string) {
+      const element = root!.querySelector<HTMLElement>(selector)!;
+      if (element.textContent !== text) element.textContent = text;
+    }
+
+    function positionIndicator() {
+      if (!state || !currentCell) return;
+      const bounds = plot.getBoundingClientRect();
+      const cell = currentCell.getBoundingClientRect();
+      const position = cell.left - bounds.left + cell.width * state.progress;
+      indicator.style.left = `${position}px`;
+      const halfLabel = timeLabel.getBoundingClientRect().width / 2;
+      const labelCenter = Math.min(Math.max(position, halfLabel), bounds.width - halfLabel);
+      timeLabel.style.left = `${labelCenter - position}px`;
+      for (const label of root!.querySelectorAll<HTMLElement>('[data-axis-hour]')) {
+        const tick = label.getBoundingClientRect();
+        const distance = Math.abs(tick.left + tick.width / 2 - bounds.left - position);
+        label.classList.toggle('near-now', distance < Math.min(tick.width / 2, 8) + 7);
+      }
+    }
+
+    function refresh() {
+      const now = new Date();
+      state = getCurrentTariff(now);
+      status.dataset.period = state.period;
+      clock.dateTime = now.toISOString();
+      clock.textContent = state.clock;
+      clock.title = `${state.dateLabel} · время Валенсии`;
+      setText('[data-current-title]', `Сейчас ${names[state.period]} тариф: ${tariffs[state.period].name}`);
+      setText('[data-time-label]', `Сейчас ${state.clock}`);
+      setText('[data-next-first]', `${names[state.upcoming[0].period]} через: ${durationLabel(state.upcoming[0].minutes)}`);
+      setText('[data-next-second]', `${names[state.upcoming[1].period]} через: ${durationLabel(state.upcoming[1].minutes)}`);
+      root!.querySelector<HTMLElement>('[data-upcoming]')!.hidden = false;
+      for (const price of prices) {
+        const active = price.dataset.tariff === state.period;
+        price.classList.toggle('is-active', active);
+        if (active) price.setAttribute('aria-current', 'true');
+        else price.removeAttribute('aria-current');
+      }
+      for (const row of rows) {
+        const today = Number(row.dataset.day) === state.dayIndex;
+        row.classList.toggle('is-today', today);
+        row.querySelector<HTMLElement>('.today-label')!.hidden = !today;
+      }
+      for (const cell of cells) {
+        const current = Number(cell.dataset.day) === state.dayIndex && Number(cell.dataset.hour) === state.hour;
+        cell.classList.toggle('is-now', current);
+        if (current) {
+          cell.setAttribute('aria-current', 'true');
+          currentCell = cell;
+        } else cell.removeAttribute('aria-current');
+      }
+      indicator.hidden = false;
+      positionIndicator();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, 60000 - Date.now() % 60000);
+    }
+
+    refresh();
+    new ResizeObserver(positionIndicator).observe(plot);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  }
+</script>

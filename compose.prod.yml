@@ -1,0 +1,42 @@
+name: iberdrola-happy-time
+
+services:
+  landing:
+    image: iberdrola-happy-time:local
+    build:
+      context: .
+      dockerfile: docker-files/Dockerfile.prod
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,uid=101,gid=101
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik-public
+      traefik.http.routers.iberdrola-happy-time.rule: "Host(`${LANDING_DOMAIN:-iberdrola.luckyfox.design}`)"
+      traefik.http.routers.iberdrola-happy-time.entrypoints: websecure
+      traefik.http.routers.iberdrola-happy-time.service: iberdrola-happy-time
+      traefik.http.routers.iberdrola-happy-time.tls: "true"
+      traefik.http.routers.iberdrola-happy-time.tls.certresolver: le
+      traefik.http.routers.iberdrola-happy-time.tls.options: default
+      traefik.http.routers.iberdrola-happy-time.middlewares: default-chain@file
+      traefik.http.services.iberdrola-happy-time.loadbalancer.server.port: "8080"
+    networks:
+      - traefik-public
+
+networks:
+  traefik-public:
+    external: true
+    name: traefik-public

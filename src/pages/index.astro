@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PriceCards from '../components/PriceCards.astro';
+import TariffSchedule from '../components/TariffSchedule.astro';
+---
+<BaseLayout>
+  <div class="dashboard" data-live-tariffs>
+    <PriceCards />
+    <TariffSchedule />
+    <aside class="panel info-card" aria-label="Информация о тарифах">
+      <div class="info-content">
+        <span class="info-icon" aria-hidden="true">i</span>
+        <p>
+          Стоимость энергии в период Valle примерно на 36% ниже,
+          чем в Punta. Цены взяты из счёта Iberdrola за сентябрь 2026 года,
+          без налогов. Действуют условия договора; цены могут пересматриваться.
+          Некоторые государственные праздники также тарифицируются как Valle.
+        </p>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
