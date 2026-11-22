@@ -2,6 +2,8 @@ name: iberdrola-happy-time
 
 services:
   landing:
+    pids_limit: 64
+    mem_limit: 128m
     image: iberdrola-happy-time:local
     build:
       context: .

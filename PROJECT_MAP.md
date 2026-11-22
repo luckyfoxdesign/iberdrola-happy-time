@@ -48,6 +48,7 @@ docker compose --env-file .env.example -f compose.prod.yml build
 <!-- generated:end -->
 
 <!-- manual:start -->
+- Production landing: 128 MiB memory and 64 processes; existing unprivileged read-only Nginx runtime retained.
 ## Architecture Notes
 
 - Production domain: `iberdrola.luckyfox.design`; Compose defaults to it without `.env`.
