@@ -44,8 +44,8 @@ Initial bootstrap permits up to 20 production/config files, three pinned npm
 packages, and two page section components. Subsequent task budgets default
 to five production files with no new dependencies.
 Check official npm metadata before changes, pin compatible exact versions,
-update the lockfile, and re-run verification. Docker base images are pinned
-by digest; refresh them deliberately for maintenance.
+update the lockfile, and re-run verification. The Node base image is pinned
+to an exact version tag and the nginx image by digest; refresh them deliberately.
 
 ## Maps
 
