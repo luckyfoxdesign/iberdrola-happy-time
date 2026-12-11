@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>luckyfoxdesign/maintenance-worker-app//renovate/default"
+  ],
+  "timezone": "Europe/Madrid",
+  "schedule": [
+    "* * * * 1"
+  ],
+  "lockFileMaintenance": {
+    "schedule": [
+      "* * * * 1"
+    ]
+  },
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "*"
+      ],
+      "automerge": false
+    },
+    {
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "automerge": false
+    }
+  ]
+}
