@@ -11,9 +11,9 @@
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0 --port 3000"
   },
-  "dependencies": { "astro": "7.3.8" },
+  "dependencies": { "astro": "7.5.2" },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
+    "@astrojs/check": "0.9.12",
     "typescript": "6.0.3"
   }
 }
